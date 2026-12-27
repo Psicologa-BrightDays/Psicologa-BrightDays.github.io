@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: https://www.gstatic.com https://apis.google.com; connect-src https://*.googleapis.com; frame-src https://*.firebaseapp.com; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Bright days</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Schermata di blocco -->
+  <main id="lock" class="lock">
+    <form id="login-form" class="lock-card" novalidate hidden>
+      <h1>Bright days</h1>
+      <p id="login-text"></p>
+      <label id="demo-wrap">Il tuo nome
+        <input id="demo-name" maxlength="60" autocomplete="off">
+      </label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn primary" id="login-btn">Entra</button>
+    </form>
+    <form id="lock-form" class="lock-card" autocomplete="off" hidden>
+      <h1>Bright days</h1>
+      <p><strong id="who"></strong></p>
+      <p id="lock-text"></p>
+      <label>Password
+        <input id="pwd" type="password" required autocomplete="off">
+      </label>
+      <label id="pwd2-wrap" hidden>Ripeti la password
+        <input id="pwd2" type="password" autocomplete="off">
+      </label>
+      <p id="lock-error" class="error" role="alert"></p>
+      <button class="btn primary" id="lock-btn">Entra</button>
+      <button type="button" class="link" id="lock-import">Carica una copia di sicurezza</button>
+      <button type="button" class="link" id="lock-logout">Esci da questo account</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <strong class="brand">Bright days</strong>
+      <nav>
+        <button data-view="oggi">Oggi</button>
+        <button data-view="agenda">Calendario</button>
+        <button data-view="requests">Richieste <span id="req-count" class="badge" hidden></span></button>
+        <button data-view="hours">Orari</button>
+        <button data-view="archive">Archivio</button>
+        <button data-view="stats">Statistiche</button>
+        <button data-view="data">Copie</button>
+      </nav>
+      <span id="saved" role="status"></span>
+      <button class="btn" id="lock-now">Blocca</button>
+      <button class="btn" id="logout">Esci</button>
+      <button class="btn primary" id="new-appt">Nuovo appuntamento</button>
+    </header>
+
+    <div class="shell">
+      <main id="view"></main>
+      <aside id="panel" aria-label="Appunti di seduta" hidden></aside>
+    </div>
+  </div>
+
+  <dialog id="dlg">
+    <form id="appt-form" method="dialog">
+      <h2 id="dlg-title">Nuovo appuntamento</h2>
+      <label>Paziente
+        <input name="name" list="names" required maxlength="80" autocomplete="off">
+      </label>
+      <datalist id="names"></datalist>
+      <div class="row">
+        <label>Giorno <input name="date" type="date" required></label>
+        <label>Ora <input name="time" type="time" required></label>
+      </div>
+      <div class="row">
+        <label>Durata (minuti) <input name="dur" type="number" min="10" max="240" step="5" value="50" required></label>
+        <label>Dove
+          <select name="mode"><option>In studio</option><option>Online</option></select>
+        </label>
+      </div>
+      <label id="repeat-wrap">Ripeti
+        <select name="repeat">
+          <option value="1">Solo questa volta</option>
+          <option value="4">Ogni settimana, 4 volte</option>
+          <option value="8">Ogni settimana, 8 volte</option>
+          <option value="12">Ogni settimana, 12 volte</option>
+        </select>
+      </label>
+      <p id="overlap" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="dlg-cancel">Annulla</button>
+        <button class="btn primary" id="dlg-save">Salva</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="file" accept=".json,application/json" hidden>
+
+  <script src="config.js"></script>
+  <script src="nuvola.js"></script>
+  <script src="account.js"></script>
+  <script src="orari.js"></script>
+  <script src="ponte.js"></script>
+  <script src="store.js"></script>
+  <script src="flora.js"></script>
+  <script src="viste.js"></script>
+  <script src="archivio.js"></script>
+  <script src="statistiche.js"></script>
+  <script src="orari-vista.js"></script>
+  <script src="esempi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

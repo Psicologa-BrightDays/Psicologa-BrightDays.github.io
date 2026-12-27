@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /psicologi/{studio} {
+      function mio() { return request.auth != null && request.auth.uid == studio; }
+      function esiste() { return exists(/databases/$(database)/documents/psicologi/$(studio)); }
+      function giorno(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+      function ora(v) { return v is string && v.matches('^[0-9]{2}:[0-9]{2}$'); }
+      function testo(v, max) { return v is string && v.size() <= max; }
+
+      // Nome e orari: li legge chi ha il link, ma non si possono elencare gli studi.
+      allow get: if true;
+      allow create, update: if mio();
+
+      // Orari confermati, senza nomi.
+      match /pubblico/occupati {
+        allow get: if true;
+        allow write: if mio();
+      }
+
+      // Orari chiesti e non ancora confermati, senza nomi.
+      match /attese/{id} {
+        allow read: if true;
+        allow create: if request.resource.data.keys().hasOnly(['date', 'time'])
+          && giorno(request.resource.data.date) && ora(request.resource.data.time)
+          && existsAfter(/databases/$(database)/documents/psicologi/$(studio)/richieste/$(id));
+        allow delete: if mio();
+      }
+
+      // Contatti di chi chiede: li legge soltanto il suo psicologo.
+      match /richieste/{id} {
+        allow read, delete: if mio();
+        allow create: if esiste()
+          && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'mode', 'date', 'time'])
+          && testo(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+          && testo(request.resource.data.phone, 30)
+          && testo(request.resource.data.email, 120)
+          && request.resource.data.mode in ['In studio', 'Online']
+          && giorno(request.resource.data.date) && ora(request.resource.data.time);
+      }
+
+      // Agenda cifrata.
+      match /agenda/{parte} {
+        allow read, write: if mio();
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: https://www.gstatic.com https://apis.google.com; connect-src https://*.googleapis.com; frame-src https://*.firebaseapp.com; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src data:; base-uri 'none'; form-action 'none'">
+  <title>Prenota un colloquio</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="prenota.css">
+</head>
+<body>
+
+  <header class="hero">
+    <h1 id="title">Prenota un colloquio</h1>
+    <p>Scegli il giorno e l’ora che ti sono comodi. Riceverai una conferma: fino ad allora l’appuntamento non è fissato.</p>
+  </header>
+
+  <main class="booking">
+    <p id="notice" class="done" role="status">Carico gli orari…</p>
+    <form id="book" novalidate hidden>
+      <fieldset class="modes">
+        <legend>Come preferisci vederci?</legend>
+        <label><input type="radio" name="mode" value="In studio" checked> <span>In studio</span></label>
+        <label><input type="radio" name="mode" value="Online"> <span>Online</span></label>
+      </fieldset>
+
+      <section aria-labelledby="h-day">
+        <h2 id="h-day">Giorno</h2>
+        <div id="days" class="days"></div>
+      </section>
+
+      <section aria-labelledby="h-time">
+        <h2 id="h-time">Ora</h2>
+        <div id="times" class="times" aria-live="polite"></div>
+        <p id="legend" class="legend" hidden>Gli orari più chiari sono già stati chiesti da qualcun altro: puoi chiederli lo stesso, ma non è detto che restino liberi.</p>
+      </section>
+
+      <section class="who-are-you" aria-labelledby="h-you">
+        <h2 id="h-you">I tuoi contatti</h2>
+        <label>Nome e cognome <input name="name" autocomplete="name" maxlength="80" required></label>
+        <label>Telefono <input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+        <label>Email (facoltativa) <input name="email" type="email" autocomplete="email" maxlength="120"></label>
+        <label class="check">
+          <input type="checkbox" name="consent" required>
+          <span>Acconsento all’uso di questi dati per essere ricontattato riguardo all’appuntamento.</span>
+        </label>
+      </section>
+
+      <p id="summary" class="summary" aria-live="polite"></p>
+      <p id="book-error" class="error" role="alert"></p>
+      <button class="btn primary big">Invia la richiesta</button>
+    </form>
+
+    <section id="done" class="done" hidden tabindex="-1">
+      <div class="bouquet"></div>
+      <h2>Richiesta inviata</h2>
+      <p id="done-text"></p>
+      <button class="btn" id="again">Fai un’altra richiesta</button>
+    </section>
+
+    <p class="trial" id="trial" hidden>Versione di prova: le richieste restano in questo browser e arrivano solo all’agenda aperta qui.</p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="nuvola.js"></script>
+  <script src="orari.js"></script>
+  <script src="ponte.js"></script>
+  <script src="flora.js"></script>
+  <script src="prenota.js"></script>
+</body>
+</html>

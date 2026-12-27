@@ -1,0 +1,54 @@
+/* Pagina di prenotazione: usa colori, campi e tasti di style.css */
+.hero { position: relative; overflow: hidden; min-height: 320px; padding: 64px 20px 116px; background-color: #fbf6ec; background-image: var(--quadretti), var(--grana); background-size: 28px 28px, 28px 28px, 180px 180px; border-bottom: 1.5px solid var(--ink); text-align: center; }
+.hero h1 { position: relative; max-width: 14ch; margin: 0 auto; font-size: clamp(2.1rem, 6vw, 3.6rem); }
+.hero p { position: relative; max-width: 42ch; margin: 14px auto 0; }
+.hero .flora-row { position: absolute; bottom: 0; width: calc(50% - 345px); max-width: 520px; }
+.hero .left { left: 12px; }
+.hero .right { right: 12px; }
+.hero .flora { transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite alternate; }
+.hero .flora:nth-child(2) { animation-delay: -3s; }
+.hero .flora:nth-child(3) { animation-delay: -5s; }
+.bouquet { justify-self: stretch; }
+.bouquet .flora { max-width: 150px; }
+@media (max-width: 1150px) {
+  .hero { padding-bottom: 260px; }
+  .hero .flora-row { bottom: 64px; width: calc(50% - 16px); }
+  .hero .left { justify-content: flex-end; left: 8px; }
+  .hero .right { justify-content: flex-start; right: 8px; }
+  .hero .flora { max-width: 110px; }
+}
+@media (max-width: 760px) { .hero { padding-bottom: 190px; } }
+.booking { position: relative; width: min(660px, 100% - 24px); margin: -64px auto 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+#book, .done { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; padding: clamp(20px, 5vw, 38px); background: var(--paper); border: 2px solid var(--ink); border-radius: 30px; box-shadow: 8px 8px 0 var(--ink); }
+#book section { display: grid; gap: 12px; min-width: 0; }
+.done { justify-items: start; gap: 14px; background: var(--butter); animation: pop .5s var(--bounce); }
+
+.modes { flex-wrap: nowrap; }
+.modes label { position: relative; flex: 1; cursor: pointer; }
+.modes input { position: absolute; opacity: 0; }
+.modes span { display: block; padding: 13px; text-align: center; font-size: 1rem; border: 1.5px solid var(--ink); border-radius: 99px; transition: transform .25s var(--bounce), background-color .2s; }
+.modes span:hover { transform: rotate(-2deg) scale(1.03); }
+.modes input:checked + span { background: var(--peri); box-shadow: 3px 3px 0 var(--ink); }
+.modes input:focus-visible + span { outline: 3px solid var(--cherry); outline-offset: 3px; }
+
+.days { display: flex; gap: 8px; overflow-x: auto; padding: 8px 4px 12px; }
+.pick { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 18px; transition: transform .25s var(--bounce), background-color .15s; }
+.pick:hover { transform: translateY(-4px) rotate(-3deg); background: var(--butter); }
+.pick[aria-pressed="true"] { background: var(--tangerine); box-shadow: 3px 3px 0 var(--ink); }
+.days .pick { flex: 0 0 70px; display: grid; justify-items: center; padding: 9px 0; }
+.days b { font: 700 1.5rem/1.2 var(--display); }
+.times { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.times p { grid-column: 1 / -1; }
+.times .pick.richiesto:not([aria-pressed="true"]) { opacity: .45; border-style: dashed; }
+.times .pick.occupato { opacity: 1; background: var(--line); color: var(--soft); border-color: var(--line); text-decoration: line-through; cursor: not-allowed; transform: none; }
+.times .pick small { display: block; font-size: .7rem; font-weight: 400; }
+.legend { font-size: .85rem; color: var(--soft); }
+#book[hidden] { display: none; }
+.times .pick { padding: 11px; font-weight: 700; border-radius: 99px; }
+
+label.check { display: flex; gap: 10px; align-items: start; font-weight: 400; }
+label.check input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--cherry); }
+.summary { padding: 13px 18px; background: var(--butter); border: 1.5px dashed var(--ink); border-radius: 16px; font-weight: 700; }
+.summary:empty { display: none; }
+.big { padding: 14px; font-size: 1.1rem; }
+.trial { font-size: .8rem; color: var(--soft); text-align: center; }
