@@ -41,6 +41,29 @@ const Flora = (() => {
     return box;
   }
 
+  // La folletta: appare ferma e si anima appena il disegno animato è pronto.
+  // Le pose senza disegno animato si muovono con lo stile (style.css).
+  const VIVE = ['affacciata'];
+  function folletta(pose) {
+    // Quella seduta è in tre pezzi, così dondolano solo le gambe.
+    if (pose === 'seduta') {
+      const box = draw('folletta-seduta-corpo', 'folletta seduta');
+      for (const n of [1, 2]) {
+        const gamba = draw(`folletta-seduta-gamba${n}`).firstChild;
+        gamba.className = `gamba${n}`;
+        box.append(gamba);
+      }
+      return box;
+    }
+    const box = draw(`folletta-${pose}`, `folletta ${pose}`);
+    if (VIVE.includes(pose) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const viva = new Image();
+      viva.onload = () => { box.firstChild.src = viva.src; };
+      viva.src = `fiori/folletta-${pose}-viva.webp`;
+    }
+    return box;
+  }
+
   // Un gruppo di piante in fila: ognuna ha il suo spazio, quindi non si coprono mai.
   function row(cls, ...names) {
     const box = document.createElement('div');
@@ -67,5 +90,5 @@ const Flora = (() => {
   // Le immagini si caricano subito, così la fioritura parte senza ritardi.
   addEventListener('load', () => { for (const n of NAMES) new Image().src = `fiori/${n}.webp`; });
 
-  return { draw, row, sboccia };
+  return { draw, folletta, row, sboccia };
 })();

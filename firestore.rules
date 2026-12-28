@@ -31,12 +31,20 @@ service cloud.firestore {
       match /richieste/{id} {
         allow read, delete: if mio();
         allow create: if esiste()
-          && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'mode', 'date', 'time'])
+          && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'mode', 'date', 'time', 'avatar'])
           && testo(request.resource.data.name, 80) && request.resource.data.name.size() > 0
           && testo(request.resource.data.phone, 30)
           && testo(request.resource.data.email, 120)
           && request.resource.data.mode in ['In studio', 'Online']
+          && (!('avatar' in request.resource.data) || (request.resource.data.avatar is string && request.resource.data.avatar.matches('^[0-9a-f]{11}$')))
           && giorno(request.resource.data.date) && ora(request.resource.data.time);
+      }
+
+      // Folletti dei pazienti: niente nomi, solo l'impronta di nome e telefono.
+      // Si può chiedere un'impronta precisa, mai l'elenco.
+      match /folletti/{impronta} {
+        allow get: if true;
+        allow list, write: if mio();
       }
 
       // Agenda cifrata.

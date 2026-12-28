@@ -1,7 +1,12 @@
 const CONFIG = {
   // Incolla qui i dati del progetto Firebase (vedi PUBBLICARE.md).
   // Finché è null il sito è in PROVA: niente Gmail, tutto resta in questo browser.
-  firebase: null,
+  firebase: {
+    apiKey: 'AIzaSyBGdtPNQKnS9n0yrMoc_-IaIft2GjnJeyc',
+    authDomain: 'psicologa-brightdays.firebaseapp.com',
+    projectId: 'psicologa-brightdays',
+    appId: '1:964245383233:web:f6290946e72818e49a3ec0'
+  },
 
   // Vale solo in prova: true = l'agenda si apre senza password.
   // Con Firebase la password è sempre richiesta.

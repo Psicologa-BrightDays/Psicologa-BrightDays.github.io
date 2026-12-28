@@ -29,38 +29,44 @@ function countUp(value, suffix = '') {
 
 /* ---------- oggi ---------- */
 
-// Gli appuntamenti del giorno scorrono di lato accanto al cerchio. Si fermano sotto il mouse o il dito.
-function daySlider(list, next) {
-  const cards = list.map((a, i) => {
-    const card = h('li', { class: colorOf(a.pid) + (next && a.id === next.id ? ' next' : '') },
-      h('button', { onclick: () => { openAppt = a.id; renderPanel(); } },
-        h('time', {}, a.time),
-        h('span', { class: 'who' }, patient(a.pid).name),
-        h('small', {}, `${a.dur} minuti, ${a.mode.toLowerCase()}${a.status === 'fissato' ? '' : `, ${STATUS[a.status].toLowerCase()}`}`)));
-    card.style.setProperty('--i', i);
-    return card;
-  });
-  const track = h('ol', { class: 'day-slider', 'aria-label': 'Appuntamenti di oggi' }, cards);
-  const left = (card) => card.offsetLeft - cards[0].offsetLeft;
+// La tabella di oggi: colloqui e ore ancora libere, in ordine.
+function todayTable(mine, next) {
+  const today = iso(new Date());
+  const now = new Date();
+  const clock = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const profile = Ponte.profilo();
+  const busy = db.appts.filter((a) => a.status !== 'disdetto');
+  const asks = Ponte.richieste().filter((r) => r.date === today);
 
-  // Si parte dal prossimo colloquio.
-  requestAnimationFrame(() => {
-    const first = cards.find((c) => c.classList.contains('next'));
-    if (first) track.scrollLeft = left(first);
-  });
+  const row = (time, cls, title, note, onclick, label) => ({ time, el: h('li', {},
+    h('button', { class: cls, onclick, 'aria-label': label },
+      h('time', {}, time), h('span', { class: 'who' }, title), h('small', {}, note))) });
 
-  if (!calm()) {
-    let touched = 0;
-    for (const type of ['pointerdown', 'wheel', 'touchmove']) track.addEventListener(type, () => { touched = Date.now(); }, { passive: true });
-    const timer = setInterval(() => {
-      if (!track.isConnected) return clearInterval(timer);
-      const end = track.scrollWidth - track.clientWidth;
-      if (end < 2 || track.matches(':hover, :focus-within') || Date.now() - touched < 6000) return;
-      const to = track.scrollLeft >= end - 2 ? cards[0] : cards.find((c) => left(c) > track.scrollLeft + 2);
-      track.scrollTo({ left: to ? left(to) : end, behavior: 'smooth' });
-    }, 3200);
-  }
-  return track;
+  const rows = [
+    ...mine.map((a) => row(a.time,
+      `${a.status === 'disdetto' ? 'off' : colorOf(a.pid)}` + (next && a.id === next.id ? ' next' : ''),
+      patient(a.pid).name,
+      a.status === 'fissato' ? a.mode.toLowerCase() : STATUS[a.status].toLowerCase(),
+      () => { openAppt = a.id; renderPanel(); })),
+    ...Orari.delGiorno(profile, today)
+      .filter((t) => t >= clock && !Orari.tocca(busy, today, Orari.toMin(t), profile.durata))
+      .map((t) => {
+        const ask = asks.find((r) => r.time === t);
+        return ask
+          ? row(t, 'ask', ask.name, 'da confermare', () => { view = 'requests'; render(); })
+          : row(t, 'open', 'Libera', '+', () => openForm(null, { date: today, time: t }), `Ora libera alle ${t}: fissa un colloquio`);
+      })
+  ].sort((a, b) => a.time.localeCompare(b.time));
+
+  return h('div', { class: 'today-table' },
+    h('button', { class: 'today-title', onclick: () => { view = 'agenda'; calMode = 'week'; weekStart = monday(new Date()); render(); } },
+      h('h2', {}, 'Oggi'), h('span', {}, 'vai al calendario ›')),
+    rows.length
+      ? h('ul', {}, rows.map((r) => r.el))
+      : h('p', { class: 'free' }, next
+        ? `Niente per oggi. Il prossimo colloquio è con ${patient(next.pid).name}, ${fmt(parse(next.date), { weekday: 'long', day: 'numeric', month: 'long' })} alle ${next.time}.`
+        : 'Non ci sono colloqui in programma.'),
+    h('button', { class: 'btn', onclick: () => openForm(null) }, 'Fissa un colloquio'));
 }
 
 function todayView() {
@@ -73,14 +79,8 @@ function todayView() {
   const inWeek = db.appts.filter((a) => a.date >= weekStartIso && a.date <= weekEnd && a.status !== 'disdetto').length;
 
   const hero = h('section', { class: 'hero-today' },
-    h('div', { class: 'today-side' },
-      mine.length
-        ? daySlider(mine, next)
-        : h('p', { class: 'lead' }, next
-          ? `Oggi non hai colloqui. Il prossimo è con ${patient(next.pid).name}, ${fmt(parse(next.date), { weekday: 'long', day: 'numeric', month: 'long' })} alle ${next.time}.`
-          : 'Non ci sono colloqui in programma.'),
-      h('div', { class: 'actions start' },
-        h('button', { class: 'btn', onclick: () => openForm(null) }, 'Fissa un colloquio'))),
+    Flora.folletta('affacciata'),
+    todayTable(mine, next),
     h('div', { class: 'badge-day', 'aria-label': fmt(now, { weekday: 'long', day: 'numeric', month: 'long' }) },
       // angolo, altezza, distanza del piede dal centro, dove sta il piede, proporzioni, ritardo.
       // Misure calcolate sulle sagome vere: cambiandole, i fiori possono coprirsi.
@@ -106,17 +106,7 @@ function todayView() {
     tile('tangerine', asks, asks === 1 ? 'richiesta da confermare' : 'richieste da confermare', 'requests'),
     tile('olive', db.patients.length, 'cartelle in archivio', 'archive'));
 
-  const line = h('section', { class: 'sheet' },
-    h('h2', {}, 'La giornata'),
-    mine.length
-      ? h('ol', { class: 'timeline' }, mine.map((a) => h('li', { class: colorOf(a.pid) },
-        h('time', {}, a.time),
-        h('button', { onclick: () => { openAppt = a.id; renderPanel(); } },
-          h('span', { class: 'who' }, patient(a.pid).name),
-          h('small', {}, `${a.dur} minuti, ${a.mode.toLowerCase()}${a.status === 'fissato' ? '' : `, ${STATUS[a.status].toLowerCase()}`}`)))))
-      : h('p', { class: 'free' }, 'Oggi non hai colloqui.'));
-
-  return [hero, tiles, line];
+  return [hero, tiles];
 }
 
 /* ---------- calendario del mese ---------- */
@@ -142,7 +132,8 @@ function monthView() {
     },
       h('b', {}, String(d.getDate())),
       list.slice(0, 3).map((a) => h('span', { class: `dot ${colorOf(a.pid)}` }, h('i', {}, `${a.time} ${patient(a.pid).name.split(' ')[0]}`))),
-      list.length > 3 ? h('small', {}, `+${list.length - 3}`) : null);
+      list.length > 3 ? h('small', {}, `+${list.length - 3}`) : null,
+      key === today ? Flora.folletta('seduta') : null);
   });
 
   return [

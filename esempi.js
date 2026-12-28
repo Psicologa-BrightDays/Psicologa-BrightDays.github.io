@@ -13,6 +13,8 @@ function exampleData() {
 
   names.forEach((name, i) => {
     const p = { id: uid(), name, phone: `333 000 ${String(1000 + i)}`, info: '' };
+    if (i % 3) p.avatar = Avatar.scrivi(Avatar.caso(i % 2));   // non tutti hanno creato il folletto
+    if (i % 4 === 1) p.farmaci = [{ nome: 'Farmaco di prova', dose: '1 al mattino' }];
     patients.push(p);
     const time = `${pad(9 + (i % 9))}:00`;
     const tags = [TAGS[i % TAGS.length], TAGS[(i + 3) % TAGS.length]];

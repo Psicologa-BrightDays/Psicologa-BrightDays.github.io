@@ -31,4 +31,5 @@ Il sito sarà su `https://NOME-PROGETTO.web.app`. Ogni psicologo entra lì con G
 - I nomi, i telefoni e le email di chi chiede un appuntamento vengono salvati su Firebase. Serve un'informativa privacy, e chi gestisce il progetto Firebase è responsabile di quei dati.
 - Appunti e agenda viaggiano solo cifrati con la password di ogni psicologo. Se la password si perde, non si recuperano.
 - Chiunque abbia un account Google può entrare nel sito e crearsi la propria agenda (non vede quelle degli altri).
+- Per ritrovare il folletto da un altro dispositivo, online resta un'impronta di nome e telefono (illeggibile, senza elenco pubblico). Chi conosce sia il nome sia il telefono di una persona ed è esperto di informatica potrebbe usarla per capire se è in archivio: va considerato nell'informativa privacy.
 - Il sito non manda messaggi: la conferma o il rifiuto al cliente li comunica lo psicologo.

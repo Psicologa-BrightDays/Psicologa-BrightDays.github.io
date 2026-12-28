@@ -47,13 +47,15 @@ function archiveView() {
     const card = h('article', { class: `folder ${colorOf(p.id)} tab${i % 4}`, 'aria-label': p.name },
       h('span', { class: 'tab' }, p.name.split(' ')[0]),
       h('div', { class: 'paper' },
-        Flora.draw('stelle', 'corner'),
+        Avatar.disegna(p.avatar, 'av-tondo') || Flora.draw('stelle', 'corner'),
         h('h2', {}, p.name),
         h('dl', {},
           h('div', {}, h('dt', {}, 'Sedute svolte'), h('dd', {}, String(s.done))),
           h('div', {}, h('dt', {}, 'Ultima'), h('dd', {}, s.last ? when(s.last) : 'nessuna')),
           h('div', {}, h('dt', {}, 'Prossima'), h('dd', {}, s.next ? when(s.next) : 'da fissare'))),
-        h('ul', { class: 'stickers' }, s.themes.map((t) => h('li', {}, t))),
+        h('ul', { class: 'stickers' },
+          farmaciDi(p).length ? h('li', { class: 'con-farmaci', title: farmaciDi(p).map(farmacoTesto).join('; '), 'aria-label': `Farmaci: ${farmaciDi(p).map(farmacoTesto).join('; ')}` }, capsula(), String(farmaciDi(p).length)) : null,
+          s.themes.map((t) => h('li', {}, t))),
         open));
     card.addEventListener('click', (e) => { if (i !== Math.round(target) && !dragged) { e.preventDefault(); go(i); } });
     return card;

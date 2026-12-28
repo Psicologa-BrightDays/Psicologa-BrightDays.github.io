@@ -7,6 +7,7 @@
   <title>Prenota un colloquio</title>
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="avatar.css">
   <link rel="stylesheet" href="prenota.css">
 </head>
 <body>
@@ -38,13 +39,19 @@
 
       <section class="who-are-you" aria-labelledby="h-you">
         <h2 id="h-you">I tuoi contatti</h2>
-        <label>Nome e cognome <input name="name" autocomplete="name" maxlength="80" required></label>
-        <label>Telefono <input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
-        <label>Email (facoltativa) <input name="email" type="email" autocomplete="email" maxlength="120"></label>
+        <p id="ricordo" class="ricordo" hidden>Che bello rivederti! <button type="button" class="link">Non sono io, dimentica questi dati</button></p>
+        <label>Nome e cognome <input name="name" autocomplete="off" maxlength="80" required></label>
+        <label>Telefono <input name="phone" type="tel" autocomplete="off" maxlength="30" required></label>
+        <label>Email (facoltativa) <input name="email" type="email" autocomplete="off" maxlength="120"></label>
         <label class="check">
           <input type="checkbox" name="consent" required>
           <span>Acconsento all’uso di questi dati per essere ricontattato riguardo all’appuntamento.</span>
         </label>
+      </section>
+
+      <section aria-labelledby="h-avatar">
+        <h2 id="h-avatar">Il tuo folletto</h2>
+        <div id="avatar" class="av-invito"></div>
       </section>
 
       <p id="summary" class="summary" aria-live="polite"></p>
@@ -67,6 +74,8 @@
   <script src="orari.js"></script>
   <script src="ponte.js"></script>
   <script src="flora.js"></script>
+  <script src="avatar.js"></script>
+  <script src="avatar-editor.js"></script>
   <script src="prenota.js"></script>
 </body>
 </html>

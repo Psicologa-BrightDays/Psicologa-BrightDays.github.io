@@ -1,6 +1,6 @@
 // Il "ponte" tra la pagina dei pazienti e l'agenda di ogni psicologo.
 // Con Firebase passa di qui su internet; in prova usa localStorage (stesso browser).
-// Di qui passano solo orari, richieste e orari occupati: mai appunti, mai nomi in agenda.
+// Di qui passano solo orari, richieste, orari occupati e folletti (senza nomi): mai appunti, mai nomi in agenda.
 const Ponte = (() => {
   let id = null;
   let privato = false;
@@ -45,7 +45,53 @@ const Ponte = (() => {
     }, ko));
   });
 
+  /* Chi è: stesso nome e stesso telefono, comunque siano scritti (ordine, accenti, spazi, +39). */
+  const nomeChiave = (s) => s.replace(/\s*\([^)]*\)\s*$/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u).filter(Boolean).sort().join(' ');
+  const telChiave = (s) => s.replace(/[^\d+]/g, '').replace(/^(\+|00)39/, '').replace(/\D/g, '');
+  const persona = (nome, tel) => {
+    const n = nomeChiave(nome), t = telChiave(tel || '');
+    return n.includes(' ') && t.length >= 6 ? `${n}|${t}` : null;
+  };
+  // Online il folletto sta sotto un'impronta: né nome né telefono si leggono.
+  const impronta = async (chi) => {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${id}|${chi}`));
+    return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  };
+  let folletti = null;      // quelli già pubblicati: impronta -> avatar
+  let attesaFolletti = 0;
+
+  async function scriviFolletti(pazienti) {
+    const studioOra = id;
+    const nuovi = {};
+    for (const p of pazienti) {
+      const chi = p.avatar && persona(p.name, p.phone);
+      if (chi) nuovi[await impronta(chi)] = p.avatar;
+    }
+    if (id !== studioOra) return;
+    if (!Nuvola.attiva) { scrivi('folletti', nuovi); return; }
+    const raccolta = Nuvola.studio(id).collection('folletti');
+    if (!folletti) {
+      const letti = Object.fromEntries((await raccolta.get()).docs.map((d) => [d.id, d.data().avatar]));
+      if (id !== studioOra) return;
+      folletti = letti;
+    }
+    const cambi = [
+      ...Object.keys(nuovi).filter((k) => folletti[k] !== nuovi[k]).map((k) => (b) => b.set(raccolta.doc(k), { avatar: nuovi[k] })),
+      ...Object.keys(folletti).filter((k) => !(k in nuovi)).map((k) => (b) => b.delete(raccolta.doc(k)))
+    ];
+    // Firestore accetta al massimo 500 scritture per volta.
+    for (let i = 0; i < cambi.length; i += 400) {
+      const batch = Nuvola.db().batch();
+      for (const f of cambi.slice(i, i + 400)) f(batch);
+      await batch.commit();
+    }
+    if (id === studioOra) folletti = nuovi;
+  }
+
   function chiudi() {
+    clearTimeout(attesaFolletti);
+    folletti = null;
     for (const s of stop) s();
     stop = [];
     id = null;
@@ -98,6 +144,24 @@ const Ponte = (() => {
       if (!Nuvola.attiva) { scrivi('occupati', lista); return Promise.resolve(); }
       return Nuvola.studio(id).collection('pubblico').doc('occupati').set({ lista })
         .catch((e) => { pubblicato = ''; throw e; });
+    },
+
+    persona,
+    nomeChiave,
+    telChiave,
+
+    // Si aspetta un attimo: mentre si scrive un telefono non si pubblicano numeri a metà.
+    pubblicaFolletti(pazienti, seErrore) {
+      clearTimeout(attesaFolletti);
+      attesaFolletti = setTimeout(() => { if (id) scriviFolletti(pazienti).catch(seErrore); }, 1200);
+    },
+
+    // Il folletto di chi scrive il proprio nome e telefono; null se non c'è.
+    async cercaFolletto(chi) {
+      const k = await impronta(chi);
+      if (!Nuvola.attiva) return leggi('folletti', {})[k] || null;
+      const d = await Nuvola.studio(id).collection('folletti').doc(k).get();
+      return d.exists ? d.data().avatar : null;
     },
 
     async invia(r) {

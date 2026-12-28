@@ -54,8 +54,11 @@ function stato(testo, errore) {
 }
 Store.onStato(stato);
 
-const pubblica = () => Ponte.pubblicaOccupati(db.appts)
-  .catch(() => stato('Orari occupati non aggiornati online: controlla la connessione', true));
+const pubblica = () => {
+  Ponte.pubblicaFolletti(db.patients, () => stato('Folletti non aggiornati online: controlla la connessione', true));
+  return Ponte.pubblicaOccupati(db.appts)
+    .catch(() => stato('Orari occupati non aggiornati online: controlla la connessione', true));
+};
 
 function save() {
   pubblica();
@@ -105,6 +108,9 @@ async function lockNow() {
   if (!db) return;
   clearTimeout(idleTimer);
   if ($('#dlg').open) $('#dlg').close();
+  $('.av-editor')?.close();
+  openAppt = null;
+  if ($('#panel').open) $('#panel').close();
   $('#app').hidden = true;
   await Store.close();
   db = null;
@@ -209,6 +215,7 @@ function requestsView() {
         const busy = clashes([r.date], r.time, Ponte.profilo().durata);
         const altri = list.filter((x) => x.id !== r.id && x.date === r.date && x.time === r.time);
         return h('li', { class: 'request' },
+          Avatar.disegna(r.avatar, 'av-tondo'),
           h('span', { class: 'who' }, r.name),
           h('span', {}, `${longDate(r.date)}, ${r.time} · ${r.mode === 'Online' ? 'Online' : 'In studio'}`),
           h('small', {}, [r.phone, r.email].filter(Boolean).join(' · ')),
@@ -227,10 +234,12 @@ function acceptRequest(r) {
   const dur = Ponte.profilo().durata;
   if (clashes([r.date], r.time, dur).length && !confirm('L’orario è già occupato. Confermare lo stesso?')) return;
   const name = r.name.trim();
-  let p = db.patients.find((x) => x.name.toLowerCase() === name.toLowerCase());
+  const chi = Ponte.persona(name, r.phone);
+  // Prima chi ha stesso nome e telefono (così gli omonimi non si confondono), poi chi ha lo stesso nome.
+  let p = db.patients.find((x) => chi && Ponte.persona(x.name, x.phone) === chi)
+    || db.patients.find((x) => Ponte.nomeChiave(x.name) === Ponte.nomeChiave(name));
   // Stesso nome ma telefono diverso: può essere un'altra persona.
-  const digits = (s) => s.replace(/\D/g, '');
-  if (p && p.phone && digits(p.phone) !== digits(r.phone)
+  if (p && p.phone && Ponte.telChiave(p.phone) !== Ponte.telChiave(r.phone)
     && !confirm(`Esiste già ${p.name} con un altro telefono (${p.phone}).\nOK = è la stessa persona. Annulla = crea una scheda nuova.`)) p = null;
   if (!p) {
     const taken = db.patients.some((x) => x.name.toLowerCase() === name.toLowerCase());
@@ -238,6 +247,8 @@ function acceptRequest(r) {
     db.patients.push(p);
   }
   if (!p.phone) p.phone = r.phone;
+  // Il folletto a sorpresa non prende mai il posto di uno già scelto.
+  if (Avatar.valido(r.avatar) && (!p.avatar || !chi || r.avatar !== Avatar.proposta(chi))) p.avatar = r.avatar;
   db.appts.push({ id: uid(), pid: p.id, date: r.date, time: r.time, dur, mode: r.mode === 'Online' ? 'Online' : 'In studio', status: 'fissato', note: emptyNote() });
   save();
   Ponte.rimuovi(r.id).catch(() => stato('Richiesta non rimossa online: controlla la connessione', true));
@@ -263,7 +274,8 @@ function agendaView() {
     const list = db.appts.filter((a) => a.date === key).sort(byWhen);
     return h('section', { class: 'day' + (key === today ? ' today' : '') },
       h('button', { class: 'day-head', onclick: () => openForm(null, { date: key }), title: 'Aggiungi in questo giorno' },
-        h('span', {}, fmt(d, { weekday: 'short' })), h('b', {}, String(d.getDate())), h('i', { 'aria-hidden': 'true' }, '+')),
+        h('span', {}, fmt(d, { weekday: 'short' })), h('b', {}, String(d.getDate())), h('i', { 'aria-hidden': 'true' }, '+'),
+        key === today ? Flora.folletta('rannicchiata') : null),
       list.length ? list.map(slot) : h('p', { class: 'free' }, 'Libero'));
   }));
 
@@ -285,9 +297,7 @@ function slot(a) {
 function renderPanel() {
   const panel = $('#panel');
   const a = openAppt && appt(openAppt);
-  panel.hidden = !a;
-  document.body.classList.toggle('with-panel', Boolean(a));
-  if (!a) { panel.replaceChildren(); return; }
+  if (!a) { if (panel.open) panel.close(); panel.replaceChildren(); return; }
 
   const p = patient(a.pid);
   const n = a.note;
@@ -307,31 +317,34 @@ function renderPanel() {
     onclick: (e) => { onToggle(e.currentTarget); save(); }
   }, label);
 
-  const tags = h('fieldset', {}, h('legend', {}, 'Temi emersi'), TAGS.map((t) =>
+  const tags = h('fieldset', { class: 'tinta peri' }, h('legend', {}, 'Temi emersi'), TAGS.map((t) =>
     toggle(t, n.tags.includes(t), (btn) => {
       n.tags = n.tags.includes(t) ? n.tags.filter((x) => x !== t) : [...n.tags, t];
       btn.setAttribute('aria-pressed', String(n.tags.includes(t)));
     })));
 
-  const mood = h('fieldset', { class: 'mood' }, h('legend', {}, 'Umore (1 molto basso, 5 molto buono)'), [1, 2, 3, 4, 5].map((v) =>
+  const mood = h('fieldset', { class: 'mood tinta olive' }, h('legend', {}, 'Umore (1 molto basso, 5 molto buono)'), [1, 2, 3, 4, 5].map((v) =>
     toggle(String(v), n.mood === v, (btn) => {
       n.mood = n.mood === v ? 0 : v;
       for (const c of btn.parentElement.querySelectorAll('.chip')) c.setAttribute('aria-pressed', String(Number(c.textContent) === n.mood));
     })));
 
-  const status = h('select', { onchange: (e) => { a.status = e.target.value; save(); render(); } },
+  const status = h('select', { onchange: (e) => { fissaFarmaci(a); a.status = e.target.value; save(); render(); } },
     Object.entries(STATUS).map(([v, l]) => h('option', { value: v, selected: a.status === v }, l)));
 
   panel.replaceChildren(
-    h('div', { class: 'panel-head' },
-      h('div', {},
-        h('h2', {}, p.name),
-        h('p', {}, `${longDate(a.date)}, ${a.time} · ${a.dur} min · ${a.mode}`)),
+    h('div', { class: `panel-head ${colorOf(p.id)}` },
+      h('div', { class: 'chi' },
+        Avatar.disegna(p.avatar, 'av-tondo'),
+        h('div', {},
+          h('h2', {}, p.name),
+          h('p', {}, `${longDate(a.date)}, ${a.time} · ${a.dur} min · ${a.mode}`))),
       h('button', { class: 'btn', onclick: () => { openAppt = null; render(); } }, 'Chiudi')),
     prev && prev.note.next
       ? h('div', { class: 'recall' }, h('h3', {}, 'Da riprendere'), h('p', {}, prev.note.next), h('small', {}, `Dalla seduta del ${longDate(prev.date)}`))
       : '',
     h('label', {}, 'Stato', status),
+    farmaciPannello(a),
     field('In una riga', 'theme', 0, 'Il punto centrale della seduta'),
     tags,
     mood,
@@ -340,7 +353,8 @@ function renderPanel() {
     h('div', { class: 'actions' },
       h('button', { class: 'btn danger', onclick: () => removeAppt(a) }, 'Elimina appuntamento'),
       h('button', { class: 'btn', onclick: () => openForm(a) }, 'Sposta o modifica'),
-      h('button', { class: 'btn primary', onclick: () => { save(); Flora.sboccia('Appunti salvati'); } }, 'Salva appunti')));
+      h('button', { class: 'btn primary', onclick: () => { save(); openAppt = null; render(); Flora.sboccia('Appunti salvati'); } }, 'Salva appunti')));
+  if (!panel.open) { panel.showModal(); panel.scrollTop = 0; }
 }
 
 function removeAppt(a) {
@@ -393,6 +407,7 @@ $('#appt-form').addEventListener('submit', (e) => {
   if (!p) { p = { id: uid(), name, phone: '', info: '' }; db.patients.push(p); }
 
   if (editing) {
+    if (appt(editing).pid !== p.id) delete appt(editing).farmaci;
     Object.assign(appt(editing), { pid: p.id, date, time, dur, mode });
     openAppt = editing;
   } else {
@@ -408,46 +423,6 @@ $('#appt-form').addEventListener('submit', (e) => {
   render();
   Flora.sboccia('Appuntamento salvato');
 });
-
-/* ---------- scheda paziente ---------- */
-
-function patientCard(p) {
-  const field = (label, key, rows) => {
-    const el = h(rows ? 'textarea' : 'input', { rows, type: rows ? null : 'tel' });
-    el.value = p[key];
-    el.addEventListener('input', () => { p[key] = el.value; save(); });
-    return h('label', {}, label, el);
-  };
-  const sessions = db.appts.filter((a) => a.pid === p.id).sort(byWhen).reverse();
-
-  const remove = () => {
-    if (!confirm(`Eliminare ${p.name}, tutti i suoi appuntamenti e appunti? Non si può annullare.`)) return;
-    db.appts = db.appts.filter((a) => a.pid !== p.id);
-    db.patients = db.patients.filter((x) => x.id !== p.id);
-    openPatient = openAppt = null;
-    save();
-    render();
-  };
-
-  return [
-    h('div', { class: 'bar' },
-      h('h1', {}, p.name),
-      h('button', { class: 'btn', onclick: () => { openPatient = null; render(); } }, 'Torna all’archivio'),
-      h('button', { class: 'btn', onclick: () => { statsPid = p.id; view = 'stats'; openPatient = null; render(); } }, 'Statistiche'),
-      h('button', { class: 'btn', onclick: () => openForm(null, { name: p.name }) }, 'Fissa seduta')),
-    field('Telefono', 'phone'),
-    field('Informazioni da tenere presenti', 'info', 3),
-    h('h2', {}, 'Sedute'),
-    h('ol', { class: 'history' }, sessions.map((a) => h('li', {},
-      h('button', { onclick: () => { openAppt = a.id; renderPanel(); } },
-        h('time', {}, `${longDate(a.date)}, ${a.time}`),
-        h('span', { class: 'who' }, a.note.theme || STATUS[a.status]),
-        a.note.tags.length || a.note.mood
-          ? h('small', {}, [a.note.tags.join(', '), a.note.mood ? `umore ${a.note.mood}/5` : ''].filter(Boolean).join(' · '))
-          : null)))),
-    h('button', { class: 'btn danger', onclick: remove }, 'Elimina paziente')
-  ];
-}
 
 /* ---------- copie di sicurezza ---------- */
 
@@ -547,6 +522,16 @@ for (const id of ['#logout', '#lock-logout']) {
 for (const b of document.querySelectorAll('nav button')) {
   b.addEventListener('click', () => { view = b.dataset.view; openPatient = openAppt = null; render(); });
 }
+// Chiusa con Esc o toccando fuori: si aggiorna quello che c'è sotto.
+$('#panel').addEventListener('close', () => {
+  if (!db || !openAppt || $('#panel').open) return;
+  openAppt = null;
+  render();
+});
+$('#panel').addEventListener('pointerdown', (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
+});
 $('#new-appt').addEventListener('click', () => openForm(null));
 $('#lock-now').addEventListener('click', lockNow);
 $('#lock-import').addEventListener('click', () => $('#file').click());

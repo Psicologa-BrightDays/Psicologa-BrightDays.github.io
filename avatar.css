@@ -1,0 +1,56 @@
+/* Avatar folletto: disegno, finestra per comporlo, posto nella scheda e nella prenotazione */
+.avatar { display: block; }
+.avatar svg { display: block; width: 100%; height: auto; }
+
+.av-tondo { flex: none; width: 96px; aspect-ratio: 1; overflow: hidden; padding: 6px 4px 0; background: var(--sfondo, var(--butter)); border: 1.5px solid var(--ink); border-radius: 50%; }
+
+/* Finestra */
+.av-editor { width: min(820px, calc(100% - 20px)); max-height: calc(100dvh - 20px); padding: 22px; }
+.av-editor[open] { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; }
+.av-lato { display: grid; gap: 12px; justify-items: center; align-content: start; text-align: center; }
+.av-anteprima { width: 100%; padding: 14px 10px 0; background: var(--butter); border: 1.5px solid var(--ink); border-radius: 26px; overflow: hidden; }
+.av-corpo { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; min-width: 0; height: min(560px, calc(100dvh - 70px)); }
+.av-schede { display: flex; flex-wrap: wrap; gap: 6px; }
+.av-schede button { padding: 7px 14px; font-weight: 600; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 99px; transition: background-color .15s; }
+.av-schede button:hover { background: var(--butter); }
+.av-schede [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.av-scelte { display: grid; align-content: start; gap: 20px; overflow-y: auto; padding: 7px; }
+.av-scelte fieldset { min-width: 0; margin: 0; }
+.av-voci { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.av-voce { display: grid; gap: 4px; justify-items: center; align-content: space-between; min-width: 0; padding: 8px 6px 6px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 18px; transition: transform .25s var(--bounce), background-color .15s; }
+.av-voce:hover { transform: translateY(-3px) rotate(-1.5deg); background: var(--cream); }
+.av-voce .avatar { width: min(100%, 84px); }
+.av-voce small { font-size: .78rem; line-height: 1.2; }
+.av-voce[aria-pressed="true"] { background: var(--butter); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 700; }
+.av-colori { gap: 10px; }
+.av-colore { width: 42px; height: 42px; background: var(--tinta); border: 1.5px solid var(--ink); border-radius: 50%; transition: transform .2s var(--bounce); }
+.av-colore:hover { transform: scale(1.12); }
+.av-colore[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+
+/* Pagina di prenotazione */
+.av-invito { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.av-invito .av-tondo { width: 112px; }
+.av-invito p { flex: 1 1 220px; }
+.av-invito .av-tasti { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
+
+/* Cartella, richiesta e scheda */
+.paper .av-tondo { position: absolute; top: 14px; right: 16px; width: 104px; --sfondo: var(--paper); }
+.paper:has(.av-tondo) h2 { max-width: calc(100% - 118px); min-height: 84px; }
+.request:has(.av-tondo) { position: relative; padding-right: 104px; }
+.request .av-tondo { position: absolute; top: 14px; right: 16px; width: 74px; }
+.ricordo { padding: 10px 16px; background: var(--butter); border-radius: 14px; }
+
+@media (max-width: 700px) {
+  .av-editor { padding: 14px; }
+  .av-editor[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; height: calc(100dvh - 20px); }
+  .av-lato { grid-template-columns: 120px minmax(0, 1fr); gap: 6px 14px; justify-items: start; align-content: center; text-align: left; }
+  .av-anteprima { grid-row: 1 / 4; padding: 8px 6px 0; border-radius: 20px; }
+  .av-corpo { height: auto; min-height: 0; }
+  .av-schede { flex-wrap: nowrap; overflow-x: auto; }
+  .av-schede button { padding: 7px 12px; white-space: nowrap; }
+  .av-voci { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .paper .av-tondo { top: 9px; right: 12px; width: 70px; }
+  .paper:has(.av-tondo) h2 { max-width: calc(100% - 66px); min-height: 50px; }
+}

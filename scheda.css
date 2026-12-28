@@ -1,0 +1,90 @@
+/* Scheda del paziente e pannello del colloquio */
+.testata { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 22px; padding: 20px 24px; background: var(--c); border: 1.5px solid var(--ink); border-radius: 28px; }
+.testata h1 { align-self: end; overflow-wrap: anywhere; }
+.testata .tasti { display: flex; flex-wrap: wrap; gap: 10px; align-self: start; }
+.ritratto { grid-row: 1 / 3; padding: 0; border: 0; background: none; border-radius: 50%; transition: transform .3s var(--bounce); }
+.ritratto:hover { transform: rotate(-4deg) scale(1.04); }
+.ritratto .av-tondo { display: block; width: 136px; --sfondo: var(--paper); }
+.ritratto img.av-tondo { padding: 26px; }
+
+.scheda { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; gap: 22px; }
+.colonna { display: grid; gap: 22px; }
+.foglio { display: grid; gap: 14px; padding: 20px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 22px; }
+
+/* Farmaci */
+.capsula { flex: none; width: 27px; height: 16px; }
+.farmaci-box h2 { display: flex; align-items: center; gap: 10px; }
+.farmaci-box h2 .capsula { width: 38px; height: 23px; rotate: -18deg; }
+.farmaci { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.farmaci li { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 13px 5px 10px; font-size: .92rem; font-weight: 600; background: #ffeedd; border: 1.5px solid var(--ink); border-radius: 99px; overflow-wrap: anywhere; }
+.farmaci li button { width: 26px; height: 26px; margin-right: -7px; padding: 0; line-height: 1; font-size: 1.15rem; border: 0; border-radius: 50%; background: none; }
+.farmaci li button:hover { background: var(--pink); }
+.nuovo-farmaco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.nuovo-farmaco input { margin: 0; }
+.stickers .con-farmaci { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+
+/* Farmaci nel colloquio */
+.farmaci-colloquio { display: grid; gap: 12px; }
+.farmaci-colloquio h3 { display: flex; align-items: center; gap: 9px; }
+.farmaci-colloquio .spiega { font-size: .88rem; }
+.farmaci-colloquio ul { display: grid; gap: 10px; padding: 0; list-style: none; }
+.farmaci-colloquio li { display: grid; gap: 10px; justify-items: start; padding: 13px 14px; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 16px; }
+.farmaci-colloquio .nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; overflow-wrap: anywhere; }
+.farmaci-colloquio li input { margin: 0; }
+.esiti { display: flex; flex-wrap: wrap; gap: 6px; }
+.esiti .chip { padding: 4px 11px; font-size: .86rem; }
+.farmaci-colloquio summary { width: fit-content; font-weight: 600; cursor: pointer; }
+.farmaci-colloquio .nuovo-farmaco { margin-top: 10px; }
+.variati { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-weight: 600; }
+
+/* Sedute: gialle quelle in programma, verdi e azzurre quelle svolte, tratteggiate quelle saltate */
+.sedute { display: grid; gap: 12px; }
+.sedute h2 { display: flex; align-items: center; gap: 10px; }
+.quante { min-width: 30px; padding: 1px 9px; font: 700 .9rem/1.6 "Figtree", sans-serif; text-align: center; background: var(--r); border: 1.5px solid var(--ink); border-radius: 99px; }
+.future { --r: var(--butter); }
+.passate { --r: var(--olive); }
+.history .riga { --r: var(--olive); grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 9px 16px 9px 9px; background: color-mix(in srgb, var(--r) 38%, var(--paper)); }
+.history li:nth-child(even) .riga.fatto { --r: var(--peri); }
+.history .riga.fissato { --r: var(--butter); }
+.history li:nth-child(even) .riga.fissato { --r: var(--tangerine); }
+.history .riga.da-segnare { --r: var(--pink) !important; }
+.history .riga.disdetto, .history .riga.assente { --r: var(--line); background: var(--paper); border-style: dashed; }
+.history .riga.disdetto .who, .history .riga.assente .who { text-decoration: line-through; color: var(--soft); }
+.history .riga:hover { background: var(--r); }
+.giorno { display: grid; justify-items: center; padding: 5px 4px; line-height: 1.15; background: var(--r); border: 1.5px solid var(--ink); border-radius: 13px; }
+.giorno b { font: 700 1.35rem/1.1 var(--display); }
+.history .riga .giorno small { color: var(--ink); font-size: .74rem; }
+.cosa { display: grid; min-width: 0; }
+.history .riga .cosa small { color: var(--ink); opacity: .8; }
+.esito { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.esito i { display: grid; place-items: center; width: 22px; height: 22px; font-style: normal; font-size: .85rem; line-height: 1; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 50%; }
+
+/* Pannello del colloquio */
+#panel .panel-head { margin: -26px -26px 0; padding: 20px 26px; background: var(--c); border-bottom: 1.5px solid var(--ink); }
+#panel .panel-head p { color: var(--ink); }
+.panel-head .chi { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.panel-head .av-tondo { width: 78px; --sfondo: var(--paper); }
+.tinta { padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--c) 32%, var(--paper)); }
+.tinta legend { float: left; width: 100%; margin-bottom: 2px; }
+
+/* Calendario: la spunta dice a colpo d'occhio quali colloqui sono già fatti */
+.slot.fatto time::after { content: "✓"; display: inline-grid; place-items: center; width: 19px; height: 19px; margin-left: 7px; font: 700 .75rem/1 "Figtree", sans-serif; vertical-align: 2px; background: var(--olive); border: 1.5px solid var(--ink); border-radius: 50%; }
+
+@media (max-width: 900px) {
+  .scheda { grid-template-columns: minmax(0, 1fr); }
+  .testata { padding: 16px; gap: 10px 14px; }
+  .testata h1 { align-self: center; }
+  .testata .tasti { grid-column: 1 / -1; }
+  .ritratto { grid-row: auto; }
+  .ritratto .av-tondo { width: 92px; }
+  .ritratto img.av-tondo { padding: 18px; }
+  .nuovo-farmaco { grid-template-columns: minmax(0, 1fr); }
+  .nuovo-farmaco .btn { justify-self: start; }
+  .history .riga { grid-template-columns: 56px minmax(0, 1fr); }
+  .history .riga .esito { grid-column: 2; }
+}
+@media (max-width: 900px) {
+  #panel .panel-head { margin: -18px -18px 0; padding: 14px 18px; }
+  .panel-head .chi { gap: 10px; }
+  .panel-head .av-tondo { width: 58px; }
+}
